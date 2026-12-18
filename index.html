@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Savings Group Manager</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f9fafb;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+      --warning: #b45309;
+      --warning-bg: #fffbeb;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .sync-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .status-pill.synced {
+      background: var(--success-bg);
+      border-color: #a7f3d0;
+      color: var(--success);
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 24px auto;
+      padding: 0 20px 48px;
+    }
+
+    nav.tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { background: var(--surface-alt); }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2, .card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .kpi-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      background: #fff;
+      color: var(--text);
+    }
+
+    button.btn {
+      padding: 9px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.btn:hover { background: var(--surface-alt); }
+
+    button.btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    button.btn-primary:hover { background: var(--primary-hover); }
+
+    button.btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .badge-late { background: var(--danger-bg); color: var(--danger); }
+
+    .bar-list { display: grid; gap: 10px; }
+    .bar-row { display: grid; gap: 4px; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 0.85rem; }
+    .bar-track {
+      height: 10px;
+      background: #e5e7eb;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 999px;
+    }
+
+    .passbook-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .notice {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    @media print {
+      header, nav.tabs, .no-print, button { display: none !important; }
+      body { background: #fff; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #ccc; }
+      .panel { display: none !important; }
+      .panel.print-target { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1 id="headerGroupName">Community Savings Group</h1>
+      <p id="headerSub">Multi-device Google Sheets sync • Member &amp; Non-Member Lending</p>
+    </div>
+    <div class="sync-bar">
+      <span id="syncStatus" class="status-pill">Local Only</span>
+      <button class="btn" onclick="syncWithSheet('pull')">Pull Sheet</button>
+      <button class="btn btn-primary" onclick="syncWithSheet('push')">Save to Sheet</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="tab-btn" data-tab="members" onclick="switchTab('members')">Members &amp; Savings</button>
+      <button class="tab-btn" data-tab="loans" onclick="switchTab('loans')">Loans &amp; Late Carry-Forward</button>
+      <button class="tab-btn" data-tab="grants" onclick="switchTab('grants')">0% Grants</button>
+      <button class="tab-btn" data-tab="passbook" onclick="switchTab('passbook')">Member Passbook</button>
+      <button class="tab-btn" data-tab="cashbook" onclick="switchTab('cashbook')">Single-Column Cashbook</button>
+      <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">Group &amp; Cloud Setup</button>
+    </nav>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="panel active">
+      <div class="grid-kpis" id="kpiGrid"></div>
+
+      <div class="card">
+        <h3>Portfolio &amp; Income Breakdown</h3>
+        <div class="bar-list" id="breakdownBars"></div>
+      </div>
+
+      <div class="card">
+        <div class="actions-row">
+          <h3>Late Loan Status (15-Day Compound Carry-Forward Rule)</h3>
+          <button class="btn btn-warning" onclick="applyLateCarryForwards(true)">Check &amp; Apply 15-Day Carry-Forward</button>
+        </div>
+        <p class="notice">
+          Loans overdue by more than 15 days automatically compound their unpaid balance (principal + interest) by <strong>10% for members</strong> and <strong>15% for non-members</strong>.
+        </p>
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Borrower</th>
+                <th>Type</th>
+                <th>Due Date</th>
+                <th>Days Past Due</th>
+                <th>Carry-Forwards</th>
+                <th class="num">Outstanding Balance</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardLateBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBERS & SAVINGS -->
+    <section id="members" class="panel">
+      <div class="card">
+        <h2>Add Member</h2>
+        <form class="form-grid" onsubmit="addMember(event)">
+          <div>
+            <label for="memberName">Full Name</label>
+            <input id="memberName" required placeholder="e.g., Sarah Namukasa" />
+          </div>
+          <div>
+            <label for="memberPhone">Phone / ID</label>
+            <input id="memberPhone" placeholder="e.g., +256 700 000000" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Add Member</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Record Member Savings Deposit</h2>
+        <form class="form-grid" onsubmit="addSavings(event)">
+          <div>
+            <label for="savingsMember">Member</label>
+            <select id="savingsMember" required></select>
+          </div>
+          <div>
+            <label for="savingsAmount">Amount</label>
+            <input id="savingsAmount" type="number" step="0.01" min="0.01" required />
+          </div>
+          <div>
+            <label for="savingsDate">Date</label>
+            <input id="savingsDate" type="date" required />
+          </div>
+          <div>
+            <label for="savingsNote">Note</label>
+            <input id="savingsNote" placeholder="Monthly share / deposit" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-success">Save Deposit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Members &amp; Savings Balances</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Member</th>
+                <th>Phone / ID</th>
+                <th>Joined</th>
+                <th class="num">Total Savings</th>
+                <th class="num">0% Grants Received</th>
+              </tr>
+            </thead>
+            <tbody id="membersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOANS -->
+    <section id="loans" class="panel">
+      <div class="card">
+        <h2>Issue Loan (Member or Non-Member)</h2>
+        <form class="form-grid" onsubmit="issueLoan(event)">
+          <div>
+            <label for="borrowerType">Borrower Type</label>
+            <select id="borrowerType" onchange="toggleBorrowerInput()">
+              <option value="member">Member</option>
+              <option value="non-member">Non-Member</option>
+            </select>
+          </div>
+          <div id="memberBorrowerWrap">
+            <label for="loanMemberSelect">Select Member</label>
+            <select id="loanMemberSelect"></select>
+          </div>
+          <div id="nonMemberBorrowerWrap" style="display:none;">
+            <label for="nonMemberName">Non-Member Name</label>
+            <input id="nonMemberName" placeholder="e.g., David Okello" />
+          </div>
+          <div>
+            <label for="loanPrincipal">Principal Amount</label>
+            <input id="loanPrincipal" type="number" step="0.01" min="0.01" required />
+          </div>
+          <div>
+            <label for="loanInterestRate">Initial Interest Rate (%)</label>
+            <input id="loanInterestRate" type="number" step="0.1" min="0" value="10" required />
+          </div>
+          <div>
+            <label for="loanIssueDate">Issue Date</label>
+            <input id="loanIssueDate" type="date" required />
+          </div>
+          <div>
+            <label for="loanDueDate">Due Date</label>
+            <input id="loanDueDate" type="date" required />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Disburse Loan</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="actions-row">
+          <h2>Loans Register</h2>
+          <button class="btn" onclick="applyLateCarryForwards(true)">Apply 15-Day Late Carry-Forward Now</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Borrower</th>
+                <th>Type</th>
+                <th>Issued / Due</th>
+                <th class="num">Principal</th>
+                <th class="num">Initial Interest</th>
+                <th class="num">Late Compounded</th>
+                <th class="num">Balance Due</th>
+                <th>Status</th>
+                <th>Repay</th>
+              </tr>
+            </thead>
+            <tbody id="loansTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 0% GRANTS -->
+    <section id="grants" class="panel">
+      <div class="card">
+        <h2>Issue Member Grant (0% Interest)</h2>
+        <form class="form-grid" onsubmit="issueGrant(event)">
+          <div>
+            <label for="grantMember">Member</label>
+            <select id="grantMember" required></select>
+          </div>
+          <div>
+            <label for="grantAmount">Grant Amount (0% Interest)</label>
+            <input id="grantAmount" type="number" step="0.01" min="0.01" required />
+          </div>
+          <div>
+            <label for="grantDate">Date</label>
+            <input id="grantDate" type="date" required />
+          </div>
+          <div>
+            <label for="grantPurpose">Purpose / Note</label>
+            <input id="grantPurpose" placeholder="e.g., Medical / bereavement grant" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Record 0% Grant</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Grants History (0% Interest)</h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Member</th>
+                <th>Purpose</th>
+                <th>Interest Rate</th>
+                <th class="num">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="grantsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- MEMBER PASSBOOK -->
+    <section id="passbook" class="panel">
+      <div class="card">
+        <div class="actions-row">
+          <h2>Member Passbook</h2>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select id="passbookMemberSelect" onchange="renderPassbook()" style="min-width:220px;"></select>
+            <button class="btn" onclick="printSection('passbook')">Print Passbook</button>
+          </div>
+        </div>
+        <div id="passbookContent"></div>
+      </div>
+    </section>
+
+    <!-- SINGLE-COLUMN CASHBOOK -->
+    <section id="cashbook" class="panel">
+      <div class="card">
+        <div class="actions-row">
+          <h2>Single-Column Cashbook</h2>
+          <div style="display:flex; gap:8px;">
+            <button class="btn" onclick="exportCashbookCSV()">Export CSV</button>
+            <button class="btn" onclick="printSection('cashbook')">Print Cashbook</button>
+          </div>
+        </div>
+        <p class="notice">
+          Single-column cashbook showing each transaction's signed cash impact (positive for inflows, negative for outflows) in a single amount column alongside the running balance.
+        </p>
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Category</th>
+                <th>Party / Description</th>
+                <th class="num">Transaction Amount</th>
+                <th class="num">Running Cash Balance</th>
+              </tr>
+            </thead>
+            <tbody id="cashbookTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- GROUP & CLOUD SETUP -->
+    <section id="settings" class="panel">
+      <div class="card">
+        <h2>Group Name, Email Key &amp; Google Cloud / Sheets Link</h2>
+        <form class="form-grid" onsubmit="saveSettings(event)">
+          <div>
+            <label for="cfgGroupName">Savings Group Name</label>
+            <input id="cfgGroupName" required />
+          </div>
+          <div>
+            <label for="cfgCurrency">Currency Symbol / Code</label>
+            <input id="cfgCurrency" required placeholder="e.g., UGX or $" />
+          </div>
+          <div>
+            <label for="cfgUserEmail">Your Email Key (Multi-Device Sync)</label>
+            <input id="cfgUserEmail" type="email" required placeholder="you@example.com" />
+          </div>
+          <div>
+            <label for="cfgScriptUrl">Google Apps Script Web App URL</label>
+            <input id="cfgScriptUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+          </div>
+          <div>
+            <label for="cfgGcpProject">Google Cloud Project ID (Optional Reference)</label>
+            <input id="cfgGcpProject" placeholder="my-savings-gcp-project" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">Save Configuration</button>
+          </div>
+        </form>
+        <p class="notice">
+          Your <strong>Email Key</strong> partitions your workspace inside the connected Google Sheet so opening this GitHub link on any phone, tablet, or computer with the same email loads and saves the same state.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "sgm_state_v1";
+
+    function todayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function defaultState() {
+      return {
+        settings: {
+          groupName: "Unity Savings Group",
+          currency: "UGX",
+          userEmail: "",
+          scriptUrl: "",
+          gcpProject: ""
+        },
+        members: [],
+        savings: [],
+        loans: [],
+        grants: [],
+        cashbook: []
+      };
+    }
+
+    let state = loadLocalState();
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveLocalState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function fmtMoney(n) {
+      const num = Number(n) || 0;
+      const sign = num < 0 ? "-" : "";
+      const abs = Math.abs(num).toLocaleString(undefined, {
+        minimumFractionDigits: 0,
+        
